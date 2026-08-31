@@ -348,24 +348,27 @@ function initMusicPlayer() {
 
   if (!musicBtn || !bgMusic) return;
 
-  bgMusic.volume = 0.4;
+  bgMusic.volume = 0.5;
 
-  // Try loading local thanhxuan.mp3 first
-  const testAudio = new Audio("Thanh Xuân.mp3");
-  testAudio.addEventListener("canplaythrough", () => {
-    bgMusic.src = "Thanh Xuân.mp3";
-    console.log("Local Thanh Xuân.mp3 loaded");
-  }, { once: true });
-  testAudio.addEventListener("error", () => {
-    // Fallback to online source (already set in HTML)
-    console.log("Using online music fallback");
-  }, { once: true });
+  // If local thanhxuan.mp3 fails, fallback to online stream
+  bgMusic.addEventListener("error", () => {
+    if (bgMusic.src !== FALLBACK_MUSIC_URL && !bgMusic.src.includes("audio_8e1e4e3637.mp3")) {
+      console.warn("Local file failed to load, switching to online music fallback");
+      bgMusic.src = FALLBACK_MUSIC_URL;
+      bgMusic.load();
+    }
+  });
 
   musicBtn.addEventListener("click", () => {
     if (bgMusic.paused) {
       bgMusic.play().then(() => {
         musicBtn.classList.add("playing");
-      }).catch(err => console.log("Audio play error:", err));
+      }).catch(err => {
+        console.log("Audio play error:", err);
+        // Retry with fallback
+        bgMusic.src = FALLBACK_MUSIC_URL;
+        bgMusic.play().then(() => musicBtn.classList.add("playing")).catch(e => console.log(e));
+      });
     } else {
       bgMusic.pause();
       musicBtn.classList.remove("playing");
