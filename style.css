@@ -38,12 +38,17 @@
 
 html, body {
   width: 100%;
-  height: 100%;
-  overflow: hidden;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
   font-family: var(--font-body);
   color: var(--text-main);
   background: var(--soft-pink-bg);
   background: radial-gradient(ellipse at 50% 30%, #fdfbff 0%, #f4f0f8 40%, #ede7f3 80%, #e8e0ef 100%);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
 }
 
 /* Background Canvas for Particles */
@@ -53,6 +58,7 @@ html, body {
   left: 0;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   pointer-events: none;
   z-index: 1;
 }
@@ -61,12 +67,14 @@ html, body {
 .app-container {
   position: relative;
   width: 100%;
-  height: 100vh;
+  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   justify-content: center;
   align-items: center;
   z-index: 2;
-  padding: 20px;
+  padding: 16px;
+  overflow: hidden;
 }
 
 /* Page Navigation System */
@@ -76,15 +84,20 @@ html, body {
   left: 0;
   width: 100%;
   height: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   justify-content: center;
   align-items: center;
   opacity: 0;
   visibility: hidden;
-  transform: scale(0.92) translateY(20px);
-  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), visibility 0.6s ease;
+  transform: scale(0.94) translateY(15px);
+  transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), visibility 0.5s ease;
   pointer-events: none;
-  padding: 20px;
+  padding: 65px 16px 20px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  box-sizing: border-box;
 }
 
 .page.active {
@@ -773,15 +786,120 @@ html, body {
   100% { height: 100%; }
 }
 
-/* Responsive adjustments */
-@media (max-width: 480px) {
+/* Responsive adjustments for Mobile & Tablet */
+@media (max-width: 600px) {
+  .app-container {
+    padding: 12px;
+  }
+
+  .page {
+    padding: 60px 12px 24px;
+  }
+
   .card {
-    padding: 32px 20px;
-    border-radius: 24px;
+    padding: 28px 18px;
+    border-radius: 22px;
+    max-width: 100%;
   }
   
   .heading-romantic {
-    font-size: 1.9rem;
+    font-size: 1.85rem;
+    margin-bottom: 8px;
+  }
+
+  .subtext {
+    font-size: 0.95rem;
+    margin-bottom: 20px;
+  }
+
+  .heart-pulse-icon {
+    font-size: 2.8rem;
+    margin-bottom: 12px;
+  }
+
+  .emoji-large {
+    font-size: 3.2rem;
+    margin-bottom: 8px;
+  }
+
+  /* Compact Music Toggle on Mobile */
+  .music-toggle {
+    top: 12px;
+    right: 12px;
+    height: 36px;
+    padding: 6px 12px;
+    gap: 6px;
+  }
+
+  .music-title {
+    font-size: 0.76rem;
+  }
+
+  .music-icon {
+    font-size: 0.95rem;
+  }
+
+  .music-waves {
+    height: 11px;
+  }
+
+  /* Details Card */
+  .invitation-details {
+    padding: 14px;
+    gap: 10px;
+    border-radius: 14px;
+    margin-bottom: 16px;
+  }
+
+  .detail-item {
+    gap: 10px;
+  }
+
+  .detail-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 1.1rem;
+    border-radius: 10px;
+  }
+
+  .detail-label {
+    font-size: 0.72rem;
+  }
+
+  .detail-value {
+    font-size: 0.92rem;
+  }
+
+  .invitation-note {
+    padding: 12px 16px;
+    font-size: 0.92rem;
+    margin-bottom: 18px;
+  }
+
+  /* Page 3 Buttons */
+  .button-group {
+    gap: 10px;
+    min-height: 65px;
+  }
+
+  .btn {
+    padding: 12px 20px;
+    font-size: 0.95rem;
+  }
+
+  /* Textarea Font Size (Prevents iOS Safari auto-zoom) */
+  .input-wrapper textarea {
+    font-size: 16px;
+    padding: 12px;
+  }
+
+  /* Envelope for Mobile */
+  .envelope-wrapper {
+    gap: 16px;
+  }
+
+  .envelope-hint {
+    font-size: 1.35rem;
   }
 
   .envelope {
@@ -802,7 +920,64 @@ html, body {
     border-top-width: 100px;
   }
 
-  .button-group {
-    flex-direction: column;
+  .envelope.open .letter {
+    transform: translateY(-90px) scale(1.02);
+  }
+
+  /* Countdown on Mobile */
+  .countdown-container {
+    padding: 12px 8px;
+    margin-bottom: 18px;
+    border-radius: 16px;
+  }
+
+  .countdown-timer {
+    gap: 4px;
+  }
+
+  .timer-unit span {
+    font-size: 1.15rem;
+    min-width: 36px;
+    padding: 4px 6px;
+  }
+
+  .timer-unit label {
+    font-size: 0.62rem;
+  }
+
+  .timer-separator {
+    font-size: 1rem;
+    margin-bottom: 12px;
+  }
+}
+
+/* Extra small mobile screens (e.g., iPhone SE / 320px - 360px) */
+@media (max-width: 360px) {
+  .heading-romantic {
+    font-size: 1.6rem;
+  }
+
+  .envelope {
+    width: 230px;
+    height: 155px;
+  }
+
+  .envelope-front {
+    border-left-width: 115px;
+    border-right-width: 115px;
+    border-bottom-width: 80px;
+    border-top-width: 75px;
+  }
+
+  .envelope-top {
+    border-left-width: 115px;
+    border-right-width: 115px;
+    border-top-width: 90px;
+  }
+
+  .timer-unit span {
+    font-size: 1rem;
+    min-width: 32px;
+    padding: 3px 4px;
   }
 }
