@@ -1,28 +1,49 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
-  <meta name="theme-color" content="#f8f5fb">
+  <meta name="theme-color" content="#1a0b2e">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <title>Mình có một điều muốn gửi bạn... 💌</title>
-  
-  <!-- Google Fonts -->
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <!-- <title>Người đáng iu sẽ có một điều bất ngờ... 💌🌙</title> -->
+
+  <!-- Google Fonts: Plus Jakarta Sans, Dancing Script, Caveat -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Dancing+Script:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-  
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Dancing+Script:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+
   <!-- Canvas Confetti Library -->
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <!-- Canvas for floating background hearts & sparkles -->
-  <canvas id="bg-canvas"></canvas>
 
-  <!-- Background Music Control (Nút Nhạc Thanh Xuân) -->
+<body>
+
+  <!-- LAYER 1 & 2: Animated Multi-layer Background -->
+  <div class="bg-gradient-layer"></div>
+
+  <!-- Moon with soft oscillation & glow -->
+  <div class="moon-container">
+    <div class="moon"></div>
+    <div class="moon-halo"></div>
+  </div>
+
+  <!-- LAYER 3: Drifting Transparent Clouds -->
+  <div class="clouds-layer">
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="cloud cloud-3"></div>
+  </div>
+
+  <!-- LAYER 4 & 5: Canvas for Stars, Sparkles & Falling Violet Petals -->
+  <canvas id="sky-canvas"></canvas>
+
+  <!-- Floating Music Toggle Button -->
   <button id="music-btn" class="music-toggle" aria-label="Bật/Tắt Nhạc Thanh Xuân">
     <span class="music-icon">🎵</span>
     <span class="music-title">Thanh Xuân 🌸</span>
@@ -31,192 +52,240 @@
     </span>
   </button>
 
-  <!-- Audio Element (Nhạc Thanh Xuân) -->
+  <!-- Audio Element -->
   <audio id="bg-music" loop preload="auto" src="thanhxuan.mp3"></audio>
 
-  <!-- App Wrapper -->
-  <div class="app-container">
+  <!-- Screen Flash for Climax Effect -->
+  <div id="screen-glow" class="screen-glow"></div>
 
-    <!-- TRANG 1: MỞ ĐẦU -->
-    <section id="page-1" class="page active">
+  <!-- Main Story SPA Container -->
+  <main class="app-container">
+
+    <!-- =========================================================================
+         SCENE 1: PHONG THƯ BẤT NGỜ (INTRO)
+         ========================================================================= -->
+    <section id="scene-1" class="scene active">
       <div class="card intro-card">
-        <div class="floating-badge">💌 For You</div>
-        <div class="heart-pulse-icon">💖</div>
-        <h1 class="heading-romantic">Mình có một điều muốn gửi bạn…</h1>
-        <p class="subtext">Một chút bất ngờ nho nhỏ đang chờ bạn khám phá đấy!</p>
-        
-        <button id="btn-open-intro" class="btn btn-primary btn-sparkle">
-          Mở xem ✨
+        <div class="badge-dreamy">✨ A Special Story For You</div>
+        <h1 class="heading-romantic">Người đáng iu sẽ có một điều bất ngờ... 💌🌙</h1>
+        <p class="subtext">Một phong thư đặc biệt đang chờ người đặc biệt nhất mở ra 🌙</p>
+
+        <div class="envelope-wrapper">
+          <div id="envelope" class="envelope">
+            <div class="envelope-back"></div>
+            <div class="letter">
+              <div class="letter-stamp">💜</div>
+              <div class="letter-preview-text">
+                <span class="letter-title">Lời Nhắn Gửi</span>
+                <p>Dành riêng cho bạn...</p>
+              </div>
+              <div class="letter-star">✨</div>
+            </div>
+            <div class="envelope-top"></div>
+            <div class="envelope-front"></div>
+            <div class="envelope-seal">
+              <span>💌</span>
+            </div>
+          </div>
+        </div>
+
+        <button id="btn-open-envelope" class="btn btn-neon btn-sparkle">
+          MỞ RA ✨
         </button>
       </div>
     </section>
 
-    <!-- TRANG 2: PHONG BÌ -->
-    <section id="page-2" class="page">
-      <div class="envelope-wrapper">
-        <div class="envelope-hint">✨ Chạm nhẹ vào phong bì để mở thư nhé 💌</div>
-        
-        <div id="envelope" class="envelope">
-          <div class="envelope-back"></div>
-          <div class="letter">
-            <div class="letter-stamp">🌷</div>
-            <div class="letter-preview-text">
-              <span class="letter-title">Lời Mời Đặc Biệt</span>
-              <p>Dành riêng cho bạn...</p>
-            </div>
-            <div class="letter-heart">💗</div>
-          </div>
-          <div class="envelope-top"></div>
-          <div class="envelope-front"></div>
-          <div class="envelope-seal">
-            <span>💌</span>
-          </div>
-        </div>
-      </div>
-    </section>
+    <!-- =========================================================================
+         SCENE 2: BẦU TRỜ TÍM & LỜI DẪN (THE STORY)
+         ========================================================================= -->
+    <section id="scene-2" class="scene">
+      <div class="card story-card">
+        <div class="badge-dreamy">🌙 Lời Tự Sự</div>
+        <h2 class="heading-romantic">Dành riêng cho bạn</h2>
 
-    <!-- TRANG 3: LỜI MỜI -->
-    <section id="page-3" class="page">
-      <div class="card invitation-card">
-        <div class="card-header">
-          <span class="header-sparkle">✨</span>
-          <h2 class="heading-romantic">Mình muốn mời bạn đi chơi 💗</h2>
-          <span class="header-sparkle">✨</span>
+        <div class="stagger-lines">
+          <p class="story-line" style="--delay: 1s">
+            “Mình có một lời mời dành riêng cho bạn…” ✨
+          </p>
+          <p class="story-line" style="--delay: 2s">
+            “Có những khoảnh khắc mình muốn cùng bạn trò chuyện và ngắm nhìn phố phường lung linh.” 💜
+          </p>
+          <p class="story-line" style="--delay: 3s">
+            “Và mình rất mong có thể cùng bạn có một buổi tối thật đáng nhớ.” 🌷
+          </p>
         </div>
 
-        <div class="invitation-details">
-          <div class="detail-item">
-            <div class="detail-icon">📅</div>
-            <div class="detail-content">
-              <span class="detail-label">Ngày</span>
-              <span id="display-date" class="detail-value">Cuối tuần này (Thứ Bảy)</span>
-            </div>
-          </div>
-
-          <div class="detail-item">
-            <div class="detail-icon">⏰</div>
-            <div class="detail-content">
-              <span class="detail-label">Thời gian</span>
-              <span id="display-time" class="detail-value">18:30 Tối</span>
-            </div>
-          </div>
-
-          <div class="detail-item">
-            <div class="detail-icon">📍</div>
-            <div class="detail-content">
-              <span class="detail-label">Địa điểm</span>
-              <span id="display-location" class="detail-value">Một quán cà phê xinh xắn & bất ngờ ☕🌸</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="invitation-note">
-          <span class="quote-mark">“</span>
-          <p id="display-note">Hy vọng bạn sẽ dành cho mình một buổi tối thật vui vẻ, ngọt ngào và tràn ngập tiếng cười nhé!</p>
-          <span class="quote-mark">”</span>
-        </div>
-
-        <div class="button-group">
-          <button id="btn-agree" class="btn btn-agree">
-            <span class="btn-icon">💗</span> Đi chứ
-          </button>
-          <button id="btn-think" class="btn btn-think">
-            <span class="btn-icon">🙈</span> Để mình suy nghĩ
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- TRANG 4: PHẢN HỒI -->
-    <section id="page-4" class="page">
-      <!-- State 4A: Khi chọn "Đi chứ" -->
-      <div id="response-agree" class="card response-card hidden">
-        <div class="emoji-large bounce-anim">🥰</div>
-        <h2 class="heading-romantic">Yay! Vậy mình chốt kèo nhé!</h2>
-        <p class="subtext">
-          Hẹn gặp bạn vào <strong id="agree-date-text">ngày hẹn</strong> nha!
-        </p>
-
-        <form id="msg-form" class="feedback-form">
-          <div class="input-wrapper">
-            <textarea id="user-message" placeholder="Nhắn thêm cho mình một câu nhé..." rows="3" required></textarea>
-          </div>
-          
-          <button type="submit" id="btn-send-msg" class="btn btn-primary btn-block">
-            <span class="btn-text">Gửi cho mình 💌</span>
-            <span class="btn-spinner hidden"></span>
-          </button>
-        </form>
-
-        <div id="form-status" class="form-status hidden"></div>
-      </div>
-
-      <!-- State 4B: Khi chọn "Để mình suy nghĩ" -->
-      <div id="response-think" class="card response-card hidden">
-        <div class="emoji-large pulse-anim">🫣</div>
-        <h2 class="heading-romantic">Không sao đâu...</h2>
-        <p class="subtext">
-          Bạn cứ suy nghĩ từ từ nhé.<br>
-          Nhưng mình vẫn mong câu trả lời là <strong>Có 💗</strong>
-        </p>
-
-        <div class="button-group vertical">
-          <button id="btn-reconsider" class="btn btn-agree">
-            💗 Đổi ý - Đi luôn chứ!
-          </button>
-          <button id="btn-send-think-msg" class="btn btn-secondary">
-            💬 Gửi lời nhắn nhẹ cho mình
-          </button>
-        </div>
-
-        <!-- Optional message box for thinking state -->
-        <div id="think-msg-box" class="feedback-form hidden">
-          <div class="input-wrapper">
-            <textarea id="think-user-message" placeholder="Nhập suy nghĩ hoặc nhắn nhủ của bạn..." rows="3"></textarea>
-          </div>
-          <button id="btn-submit-think" class="btn btn-primary btn-block">
-            Gửi câu trả lời ✨
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- TRANG 5: KẾT -->
-    <section id="page-5" class="page">
-      <div class="card ending-card">
-        <div class="sparkle-circle">
-          <span class="ending-emoji">✨</span>
-        </div>
-        <h2 class="heading-romantic">Hẹn gặp bạn nhé!</h2>
-        <p class="ending-text">
-          Có một buổi đi chơi đáng nhớ đang chờ chúng ta 🌷✨
-        </p>
-        
-        <div class="countdown-container">
-          <span class="countdown-title">Đếm ngược tới giờ hẹn ⏳</span>
-          <div id="countdown-timer" class="countdown-timer">
-            <div class="timer-unit"><span id="timer-days">00</span><label>Ngày</label></div>
-            <div class="timer-separator">:</div>
-            <div class="timer-unit"><span id="timer-hours">00</span><label>Giờ</label></div>
-            <div class="timer-separator">:</div>
-            <div class="timer-unit"><span id="timer-mins">00</span><label>Phút</label></div>
-            <div class="timer-separator">:</div>
-            <div class="timer-unit"><span id="timer-secs">00</span><label>Giây</label></div>
-          </div>
-        </div>
-
-        <div class="ending-decor">
-          <span>💖</span><span>🌸</span><span>✨</span><span>🎀</span><span>🌷</span>
-        </div>
-
-        <button id="btn-replay" class="btn btn-outline btn-sm">
-          🔄 Xem lại từ đầu
+        <button id="btn-to-scene-3" class="btn btn-neon btn-sparkle">
+          Xem tiếp đi nha 💜
         </button>
       </div>
     </section>
 
-  </div>
+    <!-- =========================================================================
+         SCENE 3: LỜI MỜI HẸN HÒ (THE QUESTION & DODGE BUTTON)
+         ========================================================================= -->
+    <section id="scene-3" class="scene">
+      <div class="card question-card">
+        <div class="badge-dreamy">✨ Lời mời</div>
+        <div class="floating-icon">🌙💜</div>
+        <h2 class="heading-romantic question-title">Thứ 5 này, bạn đi chơi cùng mình nhé?</h2>
+        <p class="subtext">Một buổi đi chơi đang chờ bạn đóaaaa</p>
+
+        <div class="action-buttons-area" id="buttons-area">
+          <button id="btn-agree-main" class="btn btn-neon btn-lg btn-glow-pulse">
+            😁 Đi chứ! ✨
+          </button>
+
+          <button id="btn-dodge" class="btn btn-dodge">
+            Để mình suy nghĩ 🌙
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         SCENE 4: CHỌN ĐỊA ĐIỂM HẸN HÒ (DATE OPTIONS)
+         ========================================================================= -->
+    <section id="scene-4" class="scene">
+      <div class="card options-card">
+        <div class="badge-dreamy">🎉 Yay! Chốt Kèo Nhé</div>
+        <h2 class="heading-romantic">Tuyệt vời! Vậy mình đi đâu nhỉ? ✨</h2>
+        <p class="subtext">Bạn có thể chọn một hoặc nhiều địa điểm nhé 🌸:</p>
+
+        <!-- 3 Interactive Location Cards (Multi-select & Toggle) -->
+        <div class="location-grid">
+          <div class="location-card" data-location="Cà phê" data-icon="☕" data-desc="Tâm sự không gian chill">
+            <div class="loc-icon">☕</div>
+            <div class="loc-info">
+              <span class="loc-title">Cà phê</span>
+              <span class="loc-desc">Tâm sự không gian chill 🌸</span>
+            </div>
+            <div class="loc-check">✓</div>
+          </div>
+
+          <div class="location-card" data-location="Đi dạo" data-icon="🌃" data-desc="Ngắm phố phường về đêm">
+            <div class="loc-icon">🌃</div>
+            <div class="loc-info">
+              <span class="loc-title">Đi dạo</span>
+              <span class="loc-desc">Ngắm phố phường về đêm ✨</span>
+            </div>
+            <div class="loc-check">✓</div>
+          </div>
+
+          <div class="location-card" data-location="Đi ăn" data-icon="🍜" data-desc="Khám phá món ngon">
+            <div class="loc-icon">🍜</div>
+            <div class="loc-info">
+              <span class="loc-title">Đi ăn</span>
+              <span class="loc-desc">Khám phá món ngon 🥢</span>
+            </div>
+            <div class="loc-check">✓</div>
+          </div>
+        </div>
+
+        <button id="btn-to-scene-5" class="btn btn-neon btn-sparkle btn-block" disabled style="margin-top: 18px;">
+          Tiếp tục nhé 💜
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         SCENE 5: MÀN HÌNH VIẾT LỜI NHẮN (RESPONSE NOTE PAGE - RIÊNG BIỆT)
+         ========================================================================= -->
+    <section id="scene-5" class="scene">
+      <div class="card note-page-card">
+        <div class="badge-dreamy">💌 Cóa gì muốn nói với tui khum</div>
+        <div class="floating-icon">📝✨</div>
+        <h2 class="heading-romantic">Gửi lại một lời nhắn nhỏ xíu xiu cho mình nhé 📝</h2>
+        <p class="subtext">Cóa j muốn dặn dò hay nhắn nhủ thêm điều j cho buổi đi chơi hong?</p>
+
+        <div class="note-input-container">
+          <textarea id="user-custom-note" rows="4"
+            placeholder="Nhập lời nhắn dễ thương của bạn tại đây... (Ví dụ: Nhớ đón đúng giờ nha, mong chờ quá nè 💜 chỉ là ví dụ thui nhe 😉)"></textarea>
+        </div>
+
+        <button id="btn-create-ticket" class="btn btn-neon btn-sparkle btn-block">
+          Tạo tấm vé đi chơi thui ✨
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         SCENE 6: MÀN HÌNH TẤM VÉ KẾT THÚC (FINAL CONFIRMATION & DATE TICKET)
+         ========================================================================= -->
+    <section id="scene-6" class="scene">
+      <div class="ticket-wrapper">
+
+        <!-- Glowing Date Ticket -->
+        <div class="date-ticket">
+          <div class="ticket-top">
+            <div class="ticket-badge">✨ OFFICIAL DATE INVITATION</div>
+            <div class="ticket-title">TẤM VÉ ĐI CHƠI CỦA NÀNG THƠ</div>
+            <div class="ticket-stars">🌙 💜 ✨</div>
+          </div>
+
+          <div class="ticket-divider">
+            <div class="notch notch-left"></div>
+            <div class="divider-line"></div>
+            <div class="notch notch-right"></div>
+          </div>
+
+          <div class="ticket-body">
+            <div class="ticket-row">
+              <span class="t-label">Dành cho:</span>
+              <span class="t-value highlight">Uyên đáng iu 💜</span>
+            </div>
+
+            <div class="ticket-row">
+              <span class="t-label">Địa điểm:</span>
+              <span id="ticket-location" class="t-value">☕ Cà phê chill</span>
+            </div>
+
+            <div class="ticket-row">
+              <span class="t-label">Thời gian:</span>
+              <span id="ticket-time" class="t-value">Cuối tuần này (Thứ Bảy) • 19:00</span>
+            </div>
+
+            <div class="ticket-note-box" id="ticket-note-container">
+              <span class="note-box-title">Lời nhắn gửi:</span>
+              <p id="ticket-user-note">“Mong chờ buổi đi chơi cùng bạn 💜”</p>
+            </div>
+
+            <div class="ticket-message">
+              <p>“Hẹn gặp bạn đáng iu tại ngày đó 💜”</p>
+            </div>
+
+            <!-- Ticket Barcode Aesthetic -->
+            <div class="ticket-barcode">
+              <div class="barcode-lines"></div>
+              <span class="barcode-num">#UYEN-2026-FOR-YOU</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sweet Screenshot Prompt -->
+        <div class="screenshot-prompt">
+          <span>Chụp màn hình tấm vé này gửi cho mình nhé 📸💜</span>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="ticket-actions">
+          <button id="btn-copy-msg" class="btn btn-neon btn-sm">
+            📋 Sao chép lời nhắn
+          </button>
+          <button id="btn-restart" class="btn btn-outline-purple btn-sm">
+            🔄 Xem lại kĩ lại từ đầu hehe
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast">Đã sao chép lời nhắn! 💜</div>
 
   <script src="script.js"></script>
 </body>
+
 </html>

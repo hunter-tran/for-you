@@ -1,341 +1,348 @@
 /* ==========================================================================
-   DATE INVITATION LOGIC - "Uyên đáng yêu"
-   Features: 5-Page Flow, Interactive 3D Envelope, Floating Canvas Hearts,
-   FormSubmit Integration, Confetti Effects & Live Countdown Timer
+   DREAMY PURPLE STORYTELLING DATE APP - 6 SCENES CONTROLLER
+   Features: 6-Scene Story Flow, Multi-layer Canvas Sky (Stars & Petals),
+   3D Envelope Opening, Viewport-Bounded Dodge Button, Location Picker,
+   Dedicated Response Note Page, MockAPI Sync & Date Ticket with Screenshot Tip
    ========================================================================== */
 
 // --- CONFIGURATION ---
 const CONFIG = {
   recipientName: "Uyên",
-  date: "Cuối tuần này (Thứ Bảy, 05/09)",
-  time: "18:30 Tối",
-  location: "Một quán cà phê xinh xắn & bất ngờ ☕🌸",
-  note: "Hy vọng bạn sẽ dành cho mình một buổi tối thật vui vẻ, ngọt ngào và tràn ngập tiếng cười nhé! 💗",
-  
-  // Enter your email here to receive responses via FormSubmit.co
-  // Example: "yourname@gmail.com"
-  formSubmitEmail: "huntertran0703@gmail.com", 
-  
-  // Date & Time for Countdown Timer (Format: YYYY-MM-DDTHH:MM:SS)
-  // Default: Next Saturday 18:30
-  targetDateTime: "2026-09-05T18:30:00"
+  dateTime: "Cuối tuần này (Thứ Bảy, 05/09) • 18:30",
+  defaultNote: "Mong chờ buổi hẹn hò cùng bạn 💜",
+  mockApiUrl: "https://6a31097c7bc5e1c612650c3f.mockapi.io/hehe"
 };
 
 // State Variables
-let currentPage = 1;
-let userChoice = null;
+let currentScene = 1;
+let selectedLocations = [];
+let userEnteredNote = "";
+let dodgeCount = 0;
+let lastDodgeTime = 0;
+const DODGE_COOLDOWN_MS = 380; // Prevents multi-event burst on PC/Mobile
 let isEnvelopeOpened = false;
-let countdownInterval = null;
-let thinkClickCount = 0;
 
-const thinkTexts = [
-  "🙈 Để mình suy nghĩ",
+const dodgeTexts = [
+  "Để mình suy nghĩ 🌙",
   "Thật sao? 🥺",
   "Suy nghĩ kỹ chưa? 😭",
   "Năn nỉ đó 👉👈",
-  "Nút bé tí rùi kìa 🤏",
-  "Đừng bấm nữa mà... 💔",
-  "Bấm 'Đi chứ' đi mà 💗"
+  "Nút bé xíu rùi kìa 🤏",
+  "Bấm 'Đi chứ!' đi mà 💜"
 ];
 
-// DOM Elements
+// Initialize on DOM Loaded
 document.addEventListener("DOMContentLoaded", () => {
   initApp();
-  initCanvasHearts();
+  initStarrySkyCanvas();
   initMusicPlayer();
 });
 
 function initApp() {
-  // Populate Config Values
-  document.getElementById("display-date").textContent = CONFIG.date;
-  document.getElementById("display-time").textContent = CONFIG.time;
-  document.getElementById("display-location").textContent = CONFIG.location;
-  document.getElementById("display-note").textContent = CONFIG.note;
-  document.getElementById("agree-date-text").textContent = CONFIG.date;
-
-  // --- TRANG 1: MỞ ĐẦU ---
-  document.getElementById("btn-open-intro").addEventListener("click", () => {
-    goToPage(2);
-    tryPlayMusic();
-  });
-
-  // --- TRANG 2: PHONG BÌ ---
+  // --- SCENE 1: ENVELOPE ---
   const envelopeEl = document.getElementById("envelope");
-  envelopeEl.addEventListener("click", () => {
+  const btnOpenEnvelope = document.getElementById("btn-open-envelope");
+
+  function triggerOpenEnvelope() {
     if (!isEnvelopeOpened) {
       isEnvelopeOpened = true;
       envelopeEl.classList.add("open");
-      
-      // Fire confetti burst upon envelope opening
-      fireHeartsConfetti();
+      fireVioletPetalsConfetti();
+      tryPlayMusic();
 
-      // Wait for envelope open animation to complete, then go to Page 3
+      // Smooth zoom transition to Scene 2
       setTimeout(() => {
-        goToPage(3);
-      }, 1400);
+        goToScene(2);
+      }, 1200);
     }
+  }
+
+  if (envelopeEl) envelopeEl.addEventListener("click", triggerOpenEnvelope);
+  if (btnOpenEnvelope) btnOpenEnvelope.addEventListener("click", triggerOpenEnvelope);
+
+  // --- SCENE 2: THE STORY ---
+  const btnToScene3 = document.getElementById("btn-to-scene-3");
+  if (btnToScene3) {
+    btnToScene3.addEventListener("click", () => {
+      goToScene(3);
+    });
+  }
+
+  // --- SCENE 3: THE QUESTION & VIEWPORT-BOUNDED DODGE BUTTON ---
+  const btnAgreeMain = document.getElementById("btn-agree-main");
+  const btnDodge = document.getElementById("btn-dodge");
+
+  if (btnAgreeMain) {
+    btnAgreeMain.addEventListener("click", () => {
+      triggerClimaxEffect();
+      goToScene(4);
+    });
+  }
+
+  if (btnDodge) {
+    // Dodge behavior strictly on click or touchstart (NOT on hover)
+    btnDodge.addEventListener("touchstart", (e) => handleDodge(e), { passive: false });
+    btnDodge.addEventListener("click", (e) => handleDodge(e));
+  }
+
+  // --- SCENE 4: DATE LOCATION CARDS (MULTI-SELECT & TOGGLE) ---
+  const locationCards = document.querySelectorAll(".location-card");
+  const btnToScene5 = document.getElementById("btn-to-scene-5");
+
+  locationCards.forEach(card => {
+    card.addEventListener("click", () => {
+      // Toggle selected state (select or deselect)
+      card.classList.toggle("selected");
+
+      // Recompute selected locations list
+      const selectedCards = document.querySelectorAll(".location-card.selected");
+      selectedLocations = Array.from(selectedCards).map(c => {
+        const locName = c.dataset.location || "";
+        const icon = c.dataset.icon || "✨";
+        return `${icon} ${locName}`;
+      });
+
+      // Enable continue button if at least 1 location is chosen
+      if (btnToScene5) {
+        btnToScene5.disabled = selectedLocations.length === 0;
+      }
+    });
   });
 
-  // --- TRANG 3: LỜI MỜI ---
-  const btnAgree = document.getElementById("btn-agree");
-  const btnThink = document.getElementById("btn-think");
+  if (btnToScene5) {
+    btnToScene5.addEventListener("click", () => {
+      fireVioletPetalsConfetti();
+      goToScene(5);
+    });
+  }
 
-  btnAgree.addEventListener("click", () => {
-    userChoice = "agree";
-    showResponsePage("agree");
-    goToPage(4);
-    fireCelebrationConfetti();
-  });
+  // --- SCENE 5: RESPONSE NOTE PAGE ---
+  const btnCreateTicket = document.getElementById("btn-create-ticket");
+  const userCustomNote = document.getElementById("user-custom-note");
 
-  btnThink.addEventListener("click", () => {
-    thinkClickCount++;
+  if (btnCreateTicket) {
+    btnCreateTicket.addEventListener("click", () => {
+      const noteVal = userCustomNote ? userCustomNote.value.trim() : "";
+      userEnteredNote = noteVal || CONFIG.defaultNote;
+      const locationString = selectedLocations.join(", ") || "☕ Cà phê chill";
 
-    // Calculate new scale values (capped to avoid layout overflow)
-    const agreeScale = Math.min(1.5, 1 + thinkClickCount * 0.1);
-    const thinkScale = Math.max(0.35, 1 - thinkClickCount * 0.1);
-    const thinkOpacity = Math.max(0.4, 1 - thinkClickCount * 0.1);
+      const payload = {
+        location: locationString,
+        note: userEnteredNote
+      };
 
-    // Apply scale & style effects
-    btnAgree.style.transform = `scale(${agreeScale})`;
-    btnAgree.style.zIndex = "10";
+      console.log("Submitting to MockAPI:", payload);
 
-    btnThink.style.transform = `scale(${thinkScale})`;
-    btnThink.style.opacity = thinkOpacity;
+      // Save to MockAPI (sending location and note fields)
+      if (CONFIG.mockApiUrl) {
+        fetch(CONFIG.mockApiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        })
+          .then(res => res.json())
+          .then(data => console.log("MockAPI Saved Successfully:", data))
+          .catch(err => console.warn("MockAPI Notice:", err));
+      }
 
-    // Update text playfully
-    const textIndex = Math.min(thinkClickCount, thinkTexts.length - 1);
-    btnThink.innerHTML = thinkTexts[textIndex];
+      // Populate Ticket Details for Scene 6
+      const ticketLocation = document.getElementById("ticket-location");
+      if (ticketLocation) {
+        ticketLocation.textContent = locationString;
+      }
 
-    // If clicked 6 times, navigate to think page
-    if (thinkClickCount >= 6) {
-      userChoice = "think";
-      showResponsePage("think");
-      goToPage(4);
-    }
-  });
+      const ticketTime = document.getElementById("ticket-time");
+      if (ticketTime) {
+        ticketTime.textContent = CONFIG.dateTime;
+      }
 
-  // --- TRANG 4: PHẢN HỒI ---
-  // Form Agree Submit
-  const msgForm = document.getElementById("msg-form");
-  msgForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const userMsg = document.getElementById("user-message").value.trim();
-    handleFormSubmission(userMsg, "Đi chứ 💗");
-  });
+      const ticketUserNote = document.getElementById("ticket-user-note");
+      if (ticketUserNote) {
+        ticketUserNote.textContent = `“${userEnteredNote}”`;
+      }
 
-  // Reconsider button on Think page
-  document.getElementById("btn-reconsider").addEventListener("click", () => {
-    userChoice = "agree";
-    showResponsePage("agree");
-    fireCelebrationConfetti();
-  });
+      // Climax confetti & proceed to Scene 6
+      fireCelebrationConfetti();
+      goToScene(6);
+    });
+  }
 
-  // Toggle Think message box
-  const btnSendThinkMsg = document.getElementById("btn-send-think-msg");
-  const thinkMsgBox = document.getElementById("think-msg-box");
-  btnSendThinkMsg.addEventListener("click", () => {
-    thinkMsgBox.classList.toggle("hidden");
-  });
+  // --- SCENE 6: DATE TICKET ACTIONS ---
+  const btnCopyMsg = document.getElementById("btn-copy-msg");
+  if (btnCopyMsg) {
+    btnCopyMsg.addEventListener("click", () => {
+      const locText = selectedLocations.join(", ") || 'Cà phê chill';
+      const copyText = `✨ TẤM VÉ HẸN HÒ ĐẶC BIỆT 🎟️\n💜 Dành cho: ${CONFIG.recipientName}\n📍 Địa điểm: ${locText}\n⏰ Thời gian: ${CONFIG.dateTime}\n📝 Lời nhắn: "${userEnteredNote}"\n\n“Hẹn gặp bạn đáng iu tại ngày đó 💜”`;
+      navigator.clipboard.writeText(copyText).then(() => {
+        showToast("Đã sao chép lời nhắn! 💜");
+      }).catch(() => {
+        showToast("Đã lưu thông tin hẹn hò! ✨");
+      });
+    });
+  }
 
-  document.getElementById("btn-submit-think").addEventListener("click", () => {
-    const thinkMsg = document.getElementById("think-user-message").value.trim();
-    handleFormSubmission(thinkMsg, "Để mình suy nghĩ 🙈");
-  });
-
-  // --- TRANG 5: KẾT ---
-  document.getElementById("btn-replay").addEventListener("click", () => {
-    resetApp();
-    goToPage(1);
-  });
+  const btnRestart = document.getElementById("btn-restart");
+  if (btnRestart) {
+    btnRestart.addEventListener("click", () => {
+      resetAppState();
+      goToScene(1);
+    });
+  }
 }
 
-// Page Navigation Function
-function goToPage(pageNum) {
-  const currentEl = document.getElementById(`page-${currentPage}`);
-  const nextEl = document.getElementById(`page-${pageNum}`);
+// --- SCENE NAVIGATION ---
+function goToScene(sceneNum) {
+  const currentEl = document.getElementById(`scene-${currentScene}`);
+  const nextEl = document.getElementById(`scene-${sceneNum}`);
 
   if (currentEl) currentEl.classList.remove("active");
   if (nextEl) nextEl.classList.add("active");
 
-  currentPage = pageNum;
+  currentScene = sceneNum;
+}
 
-  // Triggers for specific pages
-  if (pageNum === 5) {
-    fireCelebrationConfetti();
-    startCountdown();
+// --- SCENE 3 THINK BUTTON SHRINK & AGREE BUTTON GROW LOGIC ---
+function handleDodge(e) {
+  if (e) {
+    if (e.type === "touchstart" || e.type === "click") {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }
+
+  const now = Date.now();
+  if (now - lastDodgeTime < 200) {
+    return;
+  }
+  lastDodgeTime = now;
+
+  const btnDodge = document.getElementById("btn-dodge");
+  const btnAgreeMain = document.getElementById("btn-agree-main");
+  if (!btnDodge) return;
+
+  dodgeCount++;
+
+  // Step-by-step shrink for Think button (5 clicks to vanish)
+  // Click 1: 0.82x | Click 2: 0.64x | Click 3: 0.46x | Click 4: 0.28x | Click 5+: vanished (scale 0)
+  const shrinkScale = Math.max(0, 1 - dodgeCount * 0.18);
+  btnDodge.style.transform = `scale(${shrinkScale})`;
+
+  // Grow Agree button progressively on each click (1.15x -> 1.30x -> 1.45x -> 1.60x -> 1.80x)
+  if (btnAgreeMain) {
+    const agreeScale = Math.min(1.8, 1 + dodgeCount * 0.15);
+    btnAgreeMain.style.transform = `scale(${agreeScale})`;
+    btnAgreeMain.style.zIndex = "10";
+  }
+
+  // Update text playfully
+  const textIdx = Math.min(dodgeCount, dodgeTexts.length - 1);
+  btnDodge.textContent = dodgeTexts[textIdx];
+
+  // Exactly on 5th click, vanish completely into space
+  if (dodgeCount >= 5) {
+    btnDodge.classList.add("vanished");
   }
 }
 
-// Toggle display between Response A (Agree) and Response B (Think)
-function showResponsePage(type) {
-  const agreeCard = document.getElementById("response-agree");
-  const thinkCard = document.getElementById("response-think");
-
-  if (type === "agree") {
-    agreeCard.classList.remove("hidden");
-    thinkCard.classList.add("hidden");
-  } else {
-    thinkCard.classList.remove("hidden");
-    agreeCard.classList.add("hidden");
-  }
-}
-
-// Form Submission (FormSubmit API integration + local fallback)
-function handleFormSubmission(messageText, choiceText) {
-  const btnSend = document.getElementById("btn-send-msg");
-  const btnText = btnSend ? btnSend.querySelector(".btn-text") : null;
-  const btnSpinner = btnSend ? btnSend.querySelector(".btn-spinner") : null;
-  const formStatus = document.getElementById("form-status");
-
-  if (btnText) btnText.textContent = "Đang gửi...";
-
-  const payload = {
-    choice: choiceText,
-    message: messageText || "(Không nhắn thêm)",
-    dateInvited: CONFIG.date,
-    timestamp: new Date().toLocaleString("vi-VN")
-  };
-
-  console.log("Submitting Invitation Response:", payload);
-
-  // If email is configured, send via FormSubmit API
-  if (CONFIG.formSubmitEmail) {
-    fetch(`https://formsubmit.co/ajax/${CONFIG.formSubmitEmail}`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Accept": "application/json"
-      },
-      body: JSON.stringify(payload)
-    })
-      .then(response => response.json())
-      .then(data => {
-        console.log("FormSubmit Success:", data);
-        proceedToEndingPage();
-      })
-      .catch(err => {
-        console.warn("FormSubmit Network Notice:", err);
-        proceedToEndingPage();
-      });
-  } else {
-    // Local fallback when no FormSubmit email is specified
+// --- CLIMAX EFFECTS ---
+function triggerClimaxEffect() {
+  const screenGlow = document.getElementById("screen-glow");
+  if (screenGlow) {
+    screenGlow.classList.add("active");
     setTimeout(() => {
-      proceedToEndingPage();
-    }, 600);
+      screenGlow.classList.remove("active");
+    }, 500);
   }
+  fireCelebrationConfetti();
 }
 
-function proceedToEndingPage() {
-  goToPage(5);
+// --- TOAST NOTIFICATION ---
+function showToast(msg) {
+  const toast = document.getElementById("toast");
+  if (!toast) return;
+  toast.textContent = msg;
+  toast.classList.add("show");
+  setTimeout(() => {
+    toast.classList.remove("show");
+  }, 2500);
 }
 
-// Reset State
-function resetApp() {
+// --- RESET APP STATE ---
+function resetAppState() {
   isEnvelopeOpened = false;
-  userChoice = null;
-  thinkClickCount = 0;
-
-  const btnAgree = document.getElementById("btn-agree");
-  const btnThink = document.getElementById("btn-think");
-  if (btnAgree) {
-    btnAgree.style.transform = "";
-    btnAgree.style.zIndex = "";
-  }
-  if (btnThink) {
-    btnThink.style.transform = "";
-    btnThink.style.opacity = "";
-    btnThink.innerHTML = `<span class="btn-icon">🙈</span> Để mình suy nghĩ`;
-  }
+  dodgeCount = 0;
+  lastDodgeTime = 0;
+  isDodgeAnimating = false;
+  selectedLocations = [];
+  userEnteredNote = "";
 
   const envelopeEl = document.getElementById("envelope");
   if (envelopeEl) envelopeEl.classList.remove("open");
-  
-  const userMsgInput = document.getElementById("user-message");
-  if (userMsgInput) userMsgInput.value = "";
-  
-  const thinkMsgInput = document.getElementById("think-user-message");
-  if (thinkMsgInput) thinkMsgInput.value = "";
-  
-  const thinkMsgBox = document.getElementById("think-msg-box");
-  if (thinkMsgBox) thinkMsgBox.classList.add("hidden");
 
-  if (countdownInterval) clearInterval(countdownInterval);
-}
-
-// --- COUNTDOWN TIMER ---
-function startCountdown() {
-  if (countdownInterval) clearInterval(countdownInterval);
-
-  const targetDate = new Date(CONFIG.targetDateTime).getTime();
-
-  function updateTimer() {
-    const now = new Date().getTime();
-    const distance = targetDate - now;
-
-    if (distance < 0) {
-      document.getElementById("timer-days").textContent = "00";
-      document.getElementById("timer-hours").textContent = "00";
-      document.getElementById("timer-mins").textContent = "00";
-      document.getElementById("timer-secs").textContent = "00";
-      clearInterval(countdownInterval);
-      return;
-    }
-
-    const days = Math.floor(distance / (1000 * 60 * 60 * 24));
-    const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-    const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-    const seconds = Math.floor((distance % (1000 * 60)) / 1000);
-
-    document.getElementById("timer-days").textContent = String(days).padStart(2, '0');
-    document.getElementById("timer-hours").textContent = String(hours).padStart(2, '0');
-    document.getElementById("timer-mins").textContent = String(minutes).padStart(2, '0');
-    document.getElementById("timer-secs").textContent = String(seconds).padStart(2, '0');
+  const btnDodge = document.getElementById("btn-dodge");
+  if (btnDodge) {
+    btnDodge.classList.remove("is-dodging", "vanished");
+    btnDodge.style.left = "";
+    btnDodge.style.top = "";
+    btnDodge.style.transform = "";
+    btnDodge.style.pointerEvents = "auto";
+    btnDodge.textContent = dodgeTexts[0];
   }
 
-  updateTimer();
-  countdownInterval = setInterval(updateTimer, 1000);
+  const btnAgreeMain = document.getElementById("btn-agree-main");
+  if (btnAgreeMain) {
+    btnAgreeMain.style.transform = "";
+    btnAgreeMain.style.zIndex = "";
+  }
+
+  const locationCards = document.querySelectorAll(".location-card");
+  locationCards.forEach(c => c.classList.remove("selected"));
+
+  const btnToScene5 = document.getElementById("btn-to-scene-5");
+  if (btnToScene5) btnToScene5.disabled = true;
+
+  const userCustomNote = document.getElementById("user-custom-note");
+  if (userCustomNote) userCustomNote.value = "";
 }
 
 // --- CONFETTI EFFECTS ---
 function fireCelebrationConfetti() {
   if (typeof confetti !== "function") return;
 
-  // Burst 1: Center fireworks
   confetti({
-    particleCount: 100,
+    particleCount: 80,
     spread: 70,
     origin: { y: 0.6 },
-    colors: ['#f7b2c1', '#f9cad7', '#ffe8a3', '#ffffff']
+    colors: ['#a855f7', '#c084fc', '#e0b0ff', '#fcd34d', '#ffffff']
   });
 
-  // Burst 2: Side cannons after 300ms
   setTimeout(() => {
     confetti({
       particleCount: 50,
       angle: 60,
-      spread: 55,
+      spread: 60,
       origin: { x: 0 },
-      colors: ['#f2a1b3', '#ffe8a3', '#f7c4cf']
+      colors: ['#8b5cf6', '#e9d5ff', '#fcd34d']
     });
     confetti({
       particleCount: 50,
       angle: 120,
-      spread: 55,
+      spread: 60,
       origin: { x: 1 },
-      colors: ['#f2a1b3', '#ffe8a3', '#f7c4cf']
+      colors: ['#8b5cf6', '#e9d5ff', '#fcd34d']
     });
   }, 300);
 }
 
-function fireHeartsConfetti() {
+function fireVioletPetalsConfetti() {
   if (typeof confetti !== "function") return;
 
   confetti({
-    particleCount: 40,
-    spread: 100,
+    particleCount: 35,
+    spread: 90,
     origin: { y: 0.5 },
-    scalar: 1.2,
-    colors: ['#f7b2c1', '#f7c4cf', '#ffffff']
+    scalar: 1.1,
+    colors: ['#c084fc', '#e0b0ff', '#ffffff']
   });
 }
 
@@ -345,15 +352,13 @@ const FALLBACK_MUSIC_URL = "https://cdn.pixabay.com/audio/2024/11/29/audio_8e1e4
 function initMusicPlayer() {
   const musicBtn = document.getElementById("music-btn");
   const bgMusic = document.getElementById("bg-music");
-
   if (!musicBtn || !bgMusic) return;
 
   bgMusic.volume = 0.5;
 
-  // If local thanhxuan.mp3 fails, fallback to online stream
   bgMusic.addEventListener("error", () => {
     if (bgMusic.src !== FALLBACK_MUSIC_URL && !bgMusic.src.includes("audio_8e1e4e3637.mp3")) {
-      console.warn("Local file failed to load, switching to online music fallback");
+      console.warn("Switching to online music fallback");
       bgMusic.src = FALLBACK_MUSIC_URL;
       bgMusic.load();
     }
@@ -365,7 +370,6 @@ function initMusicPlayer() {
         musicBtn.classList.add("playing");
       }).catch(err => {
         console.log("Audio play error:", err);
-        // Retry with fallback
         bgMusic.src = FALLBACK_MUSIC_URL;
         bgMusic.play().then(() => musicBtn.classList.add("playing")).catch(e => console.log(e));
       });
@@ -383,15 +387,14 @@ function tryPlayMusic() {
     bgMusic.play().then(() => {
       if (musicBtn) musicBtn.classList.add("playing");
     }).catch(err => {
-      // Browsers require explicit user click before playing audio
-      console.log("Audio autoplay prevented until click");
+      console.log("Autoplay prevented until user gesture");
     });
   }
 }
 
-// --- CANVAS FLOATING HEARTS ANIMATION ---
-function initCanvasHearts() {
-  const canvas = document.getElementById("bg-canvas");
+// --- CANVAS MULTI-LAYER: TWINKLING STARS & FALLING VIOLET PETALS ---
+function initStarrySkyCanvas() {
+  const canvas = document.getElementById("sky-canvas");
   if (!canvas) return;
 
   const ctx = canvas.getContext("2d");
@@ -403,66 +406,99 @@ function initCanvasHearts() {
     height = canvas.height = window.innerHeight;
   });
 
-  const particles = [];
-  const particleCount = Math.min(Math.floor(width / 25), 35);
+  // 1. Twinkling Stars
+  const starsCount = Math.min(Math.floor(width / 14), 70);
+  const stars = [];
 
-  class HeartParticle {
+  for (let i = 0; i < starsCount; i++) {
+    stars.push({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      radius: Math.random() * 1.6 + 0.4,
+      alpha: Math.random() * 0.8 + 0.2,
+      twinkleSpeed: Math.random() * 0.03 + 0.01,
+      color: Math.random() > 0.3 ? "#ffffff" : "#fef08a"
+    });
+  }
+
+  // 2. Falling Petals & Glow Particles
+  const petalCount = Math.min(Math.floor(width / 35), 22);
+  const petals = [];
+
+  class PetalParticle {
     constructor() {
       this.reset(true);
     }
 
     reset(initial = false) {
       this.x = Math.random() * width;
-      this.y = initial ? Math.random() * height : height + 20;
-      this.size = Math.random() * 12 + 8;
-      this.speedY = Math.random() * 0.5 + 0.2;
-      this.speedX = Math.sin(Math.random() * Math.PI) * 0.3;
-      this.opacity = Math.random() * 0.3 + 0.1;
-      this.swingSpeed = Math.random() * 0.015 + 0.004;
+      this.y = initial ? Math.random() * height : -20;
+      this.size = Math.random() * 8 + 6;
+      this.speedY = Math.random() * 0.7 + 0.3;
+      this.speedX = Math.random() * 0.5 + 0.2;
       this.swingAngle = Math.random() * Math.PI * 2;
-      this.color = Math.random() > 0.3 ? "#f7c4cf" : "#f9d5dd";
+      this.swingSpeed = Math.random() * 0.02 + 0.01;
+      this.rotation = Math.random() * Math.PI * 2;
+      this.rotSpeed = Math.random() * 0.02 - 0.01;
+      this.opacity = Math.random() * 0.4 + 0.25;
+      this.color = Math.random() > 0.4 ? "rgba(192, 132, 252, " : "rgba(224, 176, 255, ";
     }
 
     update() {
-      this.y -= this.speedY;
+      this.y += this.speedY;
       this.swingAngle += this.swingSpeed;
-      this.x += Math.sin(this.swingAngle) * 0.5;
+      this.x += Math.sin(this.swingAngle) * 0.8;
+      this.rotation += this.rotSpeed;
 
-      if (this.y < -30) {
+      if (this.y > height + 20) {
         this.reset(false);
       }
     }
 
     draw() {
       ctx.save();
-      ctx.globalAlpha = this.opacity;
-      ctx.fillStyle = this.color;
       ctx.translate(this.x, this.y);
+      ctx.rotate(this.rotation);
+      ctx.fillStyle = this.color + this.opacity + ")";
 
-      // Draw Heart Shape
-      const s = this.size / 15;
       ctx.beginPath();
-      ctx.moveTo(0 * s, 0 * s);
-      ctx.bezierCurveTo(-5 * s, -5 * s, -10 * s, 1.5 * s, 0 * s, 10 * s);
-      ctx.bezierCurveTo(10 * s, 1.5 * s, 5 * s, -5 * s, 0 * s, 0 * s);
+      ctx.ellipse(0, 0, this.size, this.size * 0.6, 0, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.restore();
     }
   }
 
-  for (let i = 0; i < particleCount; i++) {
-    particles.push(new HeartParticle());
+  for (let i = 0; i < petalCount; i++) {
+    petals.push(new PetalParticle());
   }
 
-  function animate() {
+  function renderSky() {
     ctx.clearRect(0, 0, width, height);
-    particles.forEach(p => {
+
+    // Draw Stars
+    stars.forEach(star => {
+      star.alpha += star.twinkleSpeed;
+      if (star.alpha > 1 || star.alpha < 0.2) {
+        star.twinkleSpeed = -star.twinkleSpeed;
+      }
+      ctx.save();
+      ctx.globalAlpha = Math.max(0.1, Math.min(1, star.alpha));
+      ctx.fillStyle = star.color;
+      ctx.beginPath();
+      ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+
+    // Draw Petals
+    petals.forEach(p => {
       p.update();
       p.draw();
     });
-    requestAnimationFrame(animate);
+
+    requestAnimationFrame(renderSky);
   }
 
-  animate();
+  renderSky();
 }
