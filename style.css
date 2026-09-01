@@ -636,10 +636,15 @@ html, body {
    SCENE 4: DATE LOCATION CARDS (DIRECT ACTION)
    ========================================================================== */
 
+.options-card {
+  max-width: 540px;
+}
+
 .location-grid {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 12px;
+  margin-top: 14px;
 }
 
 .location-card {

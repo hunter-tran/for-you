@@ -8,7 +8,7 @@
 // --- CONFIGURATION ---
 const CONFIG = {
   recipientName: "Uyên",
-  dateTime: "Cuối tuần này (Thứ Bảy, 05/09) • 18:30",
+  dateTime: "Thứ Năm này • 19:00",
   defaultNote: "Mong chờ buổi hẹn hò cùng bạn 💜",
   mockApiUrl: "https://6a31097c7bc5e1c612650c3f.mockapi.io/hehe"
 };
@@ -91,10 +91,10 @@ function initApp() {
 
   locationCards.forEach(card => {
     card.addEventListener("click", () => {
-      // Toggle selected state (select or deselect)
+      // Toggle selected state on click
       card.classList.toggle("selected");
 
-      // Recompute selected locations list
+      // Recompute all selected locations
       const selectedCards = document.querySelectorAll(".location-card.selected");
       selectedLocations = Array.from(selectedCards).map(c => {
         const locName = c.dataset.location || "";
@@ -102,7 +102,7 @@ function initApp() {
         return `${icon} ${locName}`;
       });
 
-      // Enable continue button if at least 1 location is chosen
+      // Enable/disable Continue button based on selection count
       if (btnToScene5) {
         btnToScene5.disabled = selectedLocations.length === 0;
       }

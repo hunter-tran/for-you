@@ -149,38 +149,70 @@
     <section id="scene-4" class="scene">
       <div class="card options-card">
         <div class="badge-dreamy">🎉 Yay! Chốt Kèo Nhé</div>
-        <h2 class="heading-romantic">Tuyệt vời! Vậy mình đi đâu nhỉ? ✨</h2>
-        <p class="subtext">Bạn có thể chọn một hoặc nhiều địa điểm nhé 🌸:</p>
+        <h2 class="heading-romantic">Tuyệt vời! Vậy mình đi đâu/làm gì nhỉ? ✨</h2>
+        <p class="subtext">Chọn hoạt động bạn thích nhé 🌸:</p>
 
-        <!-- 3 Interactive Location Cards (Multi-select & Toggle) -->
+        <!-- 6 Interactive Location Cards Grid -->
         <div class="location-grid">
-          <div class="location-card" data-location="Cà phê" data-icon="☕" data-desc="Tâm sự không gian chill">
-            <div class="loc-icon">☕</div>
+          <div class="location-card" data-location="Chicken Talk" data-icon="🍗"
+            data-desc="Thưởng thức gà giòn & trò chuyện">
+            <div class="loc-icon">🍗</div>
             <div class="loc-info">
-              <span class="loc-title">Cà phê</span>
-              <span class="loc-desc">Tâm sự không gian chill 🌸</span>
+              <span class="loc-title">Chicken Talk</span>
+              <span class="loc-desc">Thưởng thức gà giòn & trò chuyện 🍗</span>
             </div>
             <div class="loc-check">✓</div>
           </div>
 
-          <div class="location-card" data-location="Đi dạo" data-icon="🌃" data-desc="Ngắm phố phường về đêm">
+          <div class="location-card" data-location="Tiệm ăn trái chanh vàng" data-icon="🍋"
+            data-desc="Không gian ấm cúng, món ngon xinh xắn">
+            <div class="loc-icon">🍋</div>
+            <div class="loc-info">
+              <span class="loc-title">Tiệm ăn trái chanh vàng</span>
+              <span class="loc-desc">Không gian ấm cúng, món ngon xinh xắn 🍋</span>
+            </div>
+            <div class="loc-check">✓</div>
+          </div>
+
+          <div class="location-card" data-location="Đồ ăn Thái" data-icon="🌶️"
+            data-desc="Chua cay đậm đà, chuẩn vị Thái">
+            <div class="loc-icon">🌶️</div>
+            <div class="loc-info">
+              <span class="loc-title">Đồ ăn Thái</span>
+              <span class="loc-desc">Chua cay đậm đà, chuẩn vị Thái 🌶️</span>
+            </div>
+            <div class="loc-check">✓</div>
+          </div>
+
+          <div class="location-card" data-location="Đi WS (Workshop)" data-icon="🎨"
+            data-desc="Cùng nhau sáng tạo trải nghiệm mới">
+            <div class="loc-icon">🎨</div>
+            <div class="loc-info">
+              <span class="loc-title">Đi WS (Workshop)</span>
+              <span class="loc-desc">Cùng nhau sáng tạo trải nghiệm mới 🎨</span>
+            </div>
+            <div class="loc-check">✓</div>
+          </div>
+
+          <div class="location-card" data-location="Đi dạo trung tâm thương mại" data-icon="🛍️"
+            data-desc="Lướt qua các cửa hàng & chill">
+            <div class="loc-icon">🛍️</div>
+            <div class="loc-info">
+              <span class="loc-title">Đi dạo trung tâm thương mại</span>
+              <span class="loc-desc">Lướt qua các cửa hàng & chill 🛍️</span>
+            </div>
+            <div class="loc-check">✓</div>
+          </div>
+
+          <div class="location-card" data-location="Đi dạo ngắm phố" data-icon="🌃"
+            data-desc="Ngắm phố phường lung linh về đêm">
             <div class="loc-icon">🌃</div>
             <div class="loc-info">
-              <span class="loc-title">Đi dạo</span>
-              <span class="loc-desc">Ngắm phố phường về đêm ✨</span>
+              <span class="loc-title">Đi dạo ngắm phố</span>
+              <span class="loc-desc">Ngắm phố phường lung linh về đêm 🌃</span>
             </div>
             <div class="loc-check">✓</div>
           </div>
-
-          <div class="location-card" data-location="Đi ăn" data-icon="🍜" data-desc="Khám phá món ngon">
-            <div class="loc-icon">🍜</div>
-            <div class="loc-info">
-              <span class="loc-title">Đi ăn</span>
-              <span class="loc-desc">Khám phá món ngon 🥢</span>
-            </div>
-            <div class="loc-check">✓</div>
-          </div>
-        </div>
 
         <button id="btn-to-scene-5" class="btn btn-neon btn-sparkle btn-block" disabled style="margin-top: 18px;">
           Tiếp tục nhé 💜
@@ -218,7 +250,7 @@
         <!-- Glowing Date Ticket -->
         <div class="date-ticket">
           <div class="ticket-top">
-            <div class="ticket-badge">✨ OFFICIAL DATE INVITATION</div>
+            <div class="ticket-badge">✨ Your Surprise Ticket 🎟️</div>
             <div class="ticket-title">TẤM VÉ ĐI CHƠI CỦA NÀNG THƠ</div>
             <div class="ticket-stars">🌙 💜 ✨</div>
           </div>
@@ -242,7 +274,7 @@
 
             <div class="ticket-row">
               <span class="t-label">Thời gian:</span>
-              <span id="ticket-time" class="t-value">Cuối tuần này (Thứ Bảy) • 19:00</span>
+              <span id="ticket-time" class="t-value">Thứ Năm này • 19:00</span>
             </div>
 
             <div class="ticket-note-box" id="ticket-note-container">
